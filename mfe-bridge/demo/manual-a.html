@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MFE A · Manual handshake</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body data-page="a">
+    <main class="panel a">
+      <h1>MFE A</h1>
+      <p>Product picker · manual handshake<span id="host-role" hidden> · also hosts MFE B</span></p>
+      <div class="links">
+        <span id="host" class="connection" role="status">Host: not announced</span>
+        <span id="child" class="connection" role="status">Child B: not registered</span>
+      </div>
+      <div class="actions">
+        <button id="register-b">Register B</button>
+        <button id="ack-b" disabled>Send ack to B</button>
+        <button id="announce">Announce A to host</button>
+        <button id="reset-announce">Reset announce</button>
+        <button id="select-product" disabled>Select product</button>
+      </div>
+      <pre class="log" aria-label="A event log" role="log" tabindex="0"></pre>
+      <div class="children"></div>
+    </main>
+    <script type="module">
+      import { createBridgeContext } from '/bridge.js';
+
+      const a = createBridgeContext();
+      const output = document.querySelector('.log');
+      const hostBadge = document.querySelector('#host');
+      const childBadge = document.querySelector('#child');
+      const registerB = document.querySelector('#register-b');
+      const ackB = document.querySelector('#ack-b');
+      const selectProduct = document.querySelector('#select-product');
+      // Only the nested manual Shell marks A's iframe as a host for B.
+      const hostsB = window.frameElement?.hasAttribute('data-hosts-b') ?? false;
+      const seen = new Set();
+      let b = null;
+      let shellReady = false;
+      let bReady = false;
+      let sequence = 0;
+
+      function log(message, data) {
+        output.append(message, data ? ` ${JSON.stringify(data)}` : '', '\n');
+        output.scrollTop = output.scrollHeight;
+      }
+
+      // onConnection fires on every announce retry until the ack, so count repeats in one line.
+      const connectedLines = new Map();
+      function logConnected(message) {
+        let line = connectedLines.get(message);
+        if (!line) {
+          line = { count: 0, node: document.createTextNode('') };
+          connectedLines.set(message, line);
+          output.append(line.node);
+        }
+        line.count++;
+        line.node.data = `${message}${line.count > 1 ? ` (×${line.count})` : ''}\n`;
+        output.scrollTop = output.scrollHeight;
+      }
+
+      function announceBRoute() {
+        if (shellReady && bReady) a.sendEventToHost('demo.route-ready', { target: 'B' });
+      }
+
+      window.addEventListener('bridge-handshake', ({ detail: { type, mfeId, attempt } }) => {
+        if (type === 'announce-attempt') {
+          if (!hostBadge.classList.contains('connected')) hostBadge.textContent = `Host Shell: Connecting… (try ${attempt})`;
+          return;
+        }
+        if (type === 'ack-sent' || type === 'announce-reset') seen.clear();
+        if (type === 'ack-pending' && mfeId === 'B') ackB.disabled = false;
+        if (seen.has(`${type}:${mfeId}`)) return;
+        seen.add(`${type}:${mfeId}`);
+        log(`⇄ ${type}`, { mfeId });
+      });
+
+      a.onEventFromHost((event, data) => {
+        if (event === 'demo.link-ready') {
+          hostBadge.textContent = 'Host Shell: Connected';
+          hostBadge.classList.add('connected');
+          logConnected('Bridge connected to Shell');
+          selectProduct.disabled = false;
+          shellReady = true;
+          announceBRoute();
+          return;
+        }
+
+        log(`← Shell: ${event}`, data);
+        if (b && data?.target === 'B' && (event === 'demo.ping' || event === 'demo.receipt')) {
+          log(`Relay Shell → B: ${event}`, data);
+          b.sendToMFE(event, data);
+        } else if (event === 'demo.ping' && data?.target === 'A') {
+          const reply = { source: 'A', sequence: data.sequence };
+          log('→ Shell: demo.pong', reply);
+          a.sendEventToHost('demo.pong', reply);
+        }
+      });
+
+      document.querySelector('#announce').onclick = () => {
+        hostBadge.textContent = 'Host Shell: Connecting…';
+        a.announceToHost('A');
+      };
+      document.querySelector('#reset-announce').onclick = () => a.resetAnnounce();
+
+      selectProduct.onclick = () => {
+        const data = { source: 'A', sequence: ++sequence, sku: 'NOTEBOOK' };
+        log('→ Shell: product.selected', data);
+        a.sendEventToHost('product.selected', data);
+      };
+
+      if (hostsB) {
+        document.querySelector('#host-role').hidden = false;
+        // B announces itself on its own button; the iframe can load right away.
+        document.querySelector('.children').innerHTML = '<iframe src="/manual-b.html" title="MFE B" data-host="A"></iframe>';
+      } else {
+        registerB.disabled = true;
+        registerB.title = 'A does not host B in this scenario';
+      }
+
+      registerB.onclick = () => {
+        registerB.disabled = true;
+        childBadge.textContent = 'Child B: Connecting…';
+        log("registerChildMFE('B')");
+        b = a.registerChildMFE('B');
+        b.onConnection(() => {
+          childBadge.textContent = 'Child B: Connected';
+          childBadge.classList.add('connected');
+          logConnected('Bridge connected to B');
+          b.sendToMFE('demo.link-ready');
+          bReady = true;
+          announceBRoute();
+        });
+
+        b.onEventFromMFE((event, data) => {
+          log(`← B: ${event}`, data);
+          if (event === 'cart.item-added' || event === 'demo.pong') {
+            log(`Relay B → Shell: ${event}`, data);
+            a.sendEventToHost(event, data);
+          }
+        });
+      };
+
+      ackB.onclick = () => {
+        a.sendAck('B');
+        ackB.disabled = true;
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,60 @@
+:root {
+  --shell: #004B49;
+  --a: #6D28A8;
+  --b: #A75F74;
+  --c: #8A6100;
+  font: 16px/1.35 system-ui, sans-serif;
+  color: white;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+body[data-page="shell"], .shell { background: var(--shell); }
+body[data-page="a"], .a { background: var(--a); }
+body[data-page="b"], .b { background: var(--b); }
+.c { background: var(--c); }
+.panel { padding: 1rem; display: flex; flex-direction: column; }
+.shell { margin: 1cm; height: calc(100vh - 2cm); min-height: 36rem; }
+.shell:has(.nested-frame) { min-height: 72rem; }
+body[data-page="a"] > .panel, body[data-page="b"] > .panel { min-height: 100vh; }
+h1, h2, p { margin: 0 0 .5rem; }
+nav, .links, .actions { display: flex; flex-wrap: wrap; gap: .45rem; margin: .55rem 0; }
+nav a, button, .connection {
+  border: 1px solid currentColor;
+  border-radius: .35rem;
+  padding: .3rem .6rem;
+  font: inherit;
+}
+nav a { color: inherit; text-decoration: none; }
+nav a[aria-current], button { background: white; color: #172024; }
+button[id$="-a"] { background: var(--a); color: white; border-color: white; }
+button[id$="-b"] { background: var(--b); color: white; border-color: white; }
+button { cursor: pointer; }
+button:disabled { opacity: .7; cursor: default; }
+.connected { background: #d7ffe8; color: #114f30; font-weight: bold; }
+.connected::before { content: '✓ '; }
+
+.panel > :not(.log):not(.children) { flex: none; }
+.log {
+  flex: 1 1 5.7rem;
+  min-height: 5.7rem;
+  overflow: auto;
+  margin: .5rem 0 .75rem;
+  padding: .45rem .6rem;
+  background: #0004;
+  border-radius: .35rem;
+  font: .81rem/1.5 ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.children:empty { display: none; }
+.children {
+  flex: 6 1 14rem;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: .75rem;
+}
+iframe, section.panel { border: 1px solid #fff9; border-radius: .5rem; }
+iframe { display: block; width: 100%; height: 100%; }

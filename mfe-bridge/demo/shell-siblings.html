@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shell · Sibling iframes</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body data-page="shell">
+    <main class="panel shell">
+      <h1>Shell · Sibling iframes</h1>
+      <p>Shell ↔ A and Shell ↔ B. Both iframes connect directly to Shell.</p>
+      <nav aria-label="Scenarios">
+        <a href="/shell-nested.html">1. Nested iframes</a>
+        <a href="/shell-siblings.html" aria-current="page">2. Sibling iframes</a>
+        <a href="/shell-inline.html">3. Inline MFEs</a>
+        <a href="/manual-nested.html">Manual 1. Nested</a>
+        <a href="/manual-siblings.html">Manual 2. Siblings</a>
+        <a href="/manual-inline.html">Manual 3. Inline</a>
+      </nav>
+      <div class="links">
+        <span id="child-a" class="connection" role="status">Child A: Connecting…</span>
+        <span id="child-b" class="connection" role="status">Child B: Connecting…</span>
+      </div>
+      <div class="actions">
+        <button id="ping-a" disabled>Ping A</button>
+        <button id="ping-b" disabled>Ping B</button>
+      </div>
+      <pre class="log" aria-label="Shell event log" role="log" tabindex="0"></pre>
+      <div class="children">
+        <iframe src="/a.html" title="MFE A"></iframe>
+        <iframe src="/b.html" title="MFE B"></iframe>
+      </div>
+    </main>
+    <script type="module">
+      import { createBridgeContext } from '/bridge.js';
+
+      const shell = createBridgeContext();
+      const output = document.querySelector('.log');
+      let sequence = 0;
+
+      function log(message, data) {
+        output.append(message, data ? ` ${JSON.stringify(data)}` : '', '\n');
+        output.scrollTop = output.scrollHeight;
+      }
+
+      for (const id of ['A', 'B']) {
+        const child = shell.registerChildMFE(id);
+        const badge = document.querySelector(`#child-${id.toLowerCase()}`);
+        const button = document.querySelector(`#ping-${id.toLowerCase()}`);
+
+        child.onConnection(() => {
+          badge.textContent = `Child ${id}: Connected`;
+          badge.classList.add('connected');
+          log(`Bridge connected to ${id}`);
+          child.sendToMFE('demo.link-ready');
+          button.disabled = false;
+        });
+
+        child.onEventFromMFE((event, data) => {
+          log(`← ${id}: ${event}`, data);
+          if (event === 'product.selected' || event === 'cart.item-added') {
+            const receipt = { target: id, sequence: data.sequence, event };
+            log(`→ ${id}: demo.receipt`, receipt);
+            child.sendToMFE('demo.receipt', receipt);
+          }
+        });
+
+        button.onclick = () => {
+          const ping = { target: id, sequence: ++sequence };
+          log(`→ ${id}: demo.ping`, ping);
+          child.sendToMFE('demo.ping', ping);
+        };
+      }
+    </script>
+  </body>
+</html>

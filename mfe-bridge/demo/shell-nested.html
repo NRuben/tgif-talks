@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shell · Nested iframes</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body data-page="shell">
+    <main class="panel shell">
+      <h1>Shell · Nested iframes</h1>
+      <p>Shell ↔ A ↔ B. A is Shell’s child and B’s host.</p>
+      <nav aria-label="Scenarios">
+        <a href="/shell-nested.html" aria-current="page">1. Nested iframes</a>
+        <a href="/shell-siblings.html">2. Sibling iframes</a>
+        <a href="/shell-inline.html">3. Inline MFEs</a>
+        <a href="/manual-nested.html">Manual 1. Nested</a>
+        <a href="/manual-siblings.html">Manual 2. Siblings</a>
+        <a href="/manual-inline.html">Manual 3. Inline</a>
+      </nav>
+      <div class="links">
+        <span id="child-a" class="connection" role="status">Child A: Connecting…</span>
+      </div>
+      <div class="actions">
+        <button id="ping-a" disabled>Ping A</button>
+        <button id="ping-b" disabled>Ping B via A</button>
+      </div>
+      <pre class="log" aria-label="Shell event log" role="log" tabindex="0"></pre>
+      <div class="children">
+        <iframe src="/a.html" title="MFE A" class="nested-frame" data-hosts-b></iframe>
+      </div>
+    </main>
+    <script type="module">
+      import { createBridgeContext } from '/bridge.js';
+
+      const shell = createBridgeContext();
+      const a = shell.registerChildMFE('A'); // Shell has no direct connector to B.
+      const badge = document.querySelector('#child-a');
+      const pingA = document.querySelector('#ping-a');
+      const pingB = document.querySelector('#ping-b');
+      const output = document.querySelector('.log');
+      let sequence = 0;
+
+      function log(message, data) {
+        output.append(message, data ? ` ${JSON.stringify(data)}` : '', '\n');
+        output.scrollTop = output.scrollHeight;
+      }
+
+      a.onConnection(() => {
+        badge.textContent = 'Child A: Connected';
+        badge.classList.add('connected');
+        log('Bridge connected to A');
+        a.sendToMFE('demo.link-ready');
+        pingA.disabled = false;
+      });
+
+      a.onEventFromMFE((event, data) => {
+        const from = data?.source === 'B' ? 'B via A' : 'A';
+        log(`← ${from}: ${event}`, data);
+        if (event === 'demo.route-ready') pingB.disabled = false;
+        if (event === 'product.selected' || event === 'cart.item-added') {
+          const receipt = { target: data.source, sequence: data.sequence, event };
+          log(`→ ${from}: demo.receipt`, receipt);
+          a.sendToMFE('demo.receipt', receipt);
+        }
+      });
+
+      for (const [button, target, route] of [[pingA, 'A', 'A'], [pingB, 'B', 'B via A']]) {
+        button.onclick = () => {
+          const ping = { target, sequence: ++sequence };
+          log(`→ ${route}: demo.ping`, ping);
+          a.sendToMFE('demo.ping', ping);
+        };
+      }
+    </script>
+  </body>
+</html>

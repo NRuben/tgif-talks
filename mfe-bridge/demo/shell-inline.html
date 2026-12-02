@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shell · Inline MFEs</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body data-page="shell">
+    <main class="panel shell">
+      <h1>Shell · Inline MFEs</h1>
+      <p>Shell ↔ A and Shell ↔ B in one window, without iframes.</p>
+      <nav aria-label="Scenarios">
+        <a href="/shell-nested.html">1. Nested iframes</a>
+        <a href="/shell-siblings.html">2. Sibling iframes</a>
+        <a href="/shell-inline.html" aria-current="page">3. Inline MFEs</a>
+        <a href="/manual-nested.html">Manual 1. Nested</a>
+        <a href="/manual-siblings.html">Manual 2. Siblings</a>
+        <a href="/manual-inline.html">Manual 3. Inline</a>
+      </nav>
+      <div class="links">
+        <span id="child-a" class="connection" role="status">Child A: Connecting…</span>
+        <span id="child-b" class="connection" role="status">Child B: Connecting…</span>
+      </div>
+      <div class="actions">
+        <button id="ping-a" disabled>Ping A</button>
+        <button id="ping-b" disabled>Ping B</button>
+      </div>
+      <pre id="shell-log" class="log" aria-label="Shell event log" role="log" tabindex="0"></pre>
+      <div class="children">
+        <section id="mfe-a" class="panel a">
+          <h2>MFE A</h2>
+          <p>Product picker</p>
+          <div class="links"><span class="connection" role="status">Host Shell: Connecting…</span></div>
+          <div class="actions"><button disabled>Select product</button></div>
+          <pre class="log" aria-label="A event log" role="log" tabindex="0"></pre>
+        </section>
+        <section id="mfe-b" class="panel b">
+          <h2>MFE B</h2>
+          <p>Cart</p>
+          <div class="links"><span class="connection" role="status">Host Shell: Connecting…</span></div>
+          <div class="actions"><button disabled>Add item</button></div>
+          <pre class="log" aria-label="B event log" role="log" tabindex="0"></pre>
+        </section>
+      </div>
+    </main>
+    <script type="module">
+      import { createBridgeContext } from '/bridge.js';
+
+      const shell = createBridgeContext();
+      const shellLog = document.querySelector('#shell-log');
+      let pingSequence = 0;
+
+      function log(output, message, data) {
+        output.append(message, data ? ` ${JSON.stringify(data)}` : '', '\n');
+        output.scrollTop = output.scrollHeight;
+      }
+
+      for (const [id, action, detail] of [
+        ['A', 'product.selected', { sku: 'NOTEBOOK' }],
+        ['B', 'cart.item-added', { sku: 'NOTEBOOK', quantity: 1 }],
+      ]) {
+        const key = id.toLowerCase();
+        const shellBadge = document.querySelector(`#child-${key}`);
+        const pingButton = document.querySelector(`#ping-${key}`);
+        const child = shell.registerChildMFE(id);
+
+        child.onConnection(() => {
+          shellBadge.textContent = `Child ${id}: Connected`;
+          shellBadge.classList.add('connected');
+          log(shellLog, `Bridge connected to ${id}`);
+          child.sendToMFE('demo.link-ready');
+          pingButton.disabled = false;
+        });
+
+        child.onEventFromMFE((event, data) => {
+          log(shellLog, `← ${id}: ${event}`, data);
+          if (event === action) {
+            const receipt = { target: id, sequence: data.sequence, event };
+            log(shellLog, `→ ${id}: demo.receipt`, receipt);
+            child.sendToMFE('demo.receipt', receipt);
+          }
+        });
+
+        pingButton.onclick = () => {
+          const ping = { target: id, sequence: ++pingSequence };
+          log(shellLog, `→ ${id}: demo.ping`, ping);
+          child.sendToMFE('demo.ping', ping);
+        };
+
+        // Each inline MFE has its own bridge context, in the same window as Shell.
+        const mfe = createBridgeContext();
+        const panel = document.querySelector(`#mfe-${key}`);
+        const badge = panel.querySelector('.connection');
+        const sendButton = panel.querySelector('button');
+        const mfeLog = panel.querySelector('.log');
+        let sequence = 0;
+
+        mfe.onEventFromHost((event, data) => {
+          if (event === 'demo.link-ready') {
+            badge.textContent = 'Host Shell: Connected';
+            badge.classList.add('connected');
+            log(mfeLog, 'Bridge connected to Shell');
+            sendButton.disabled = false;
+            return;
+          }
+          log(mfeLog, `← Shell: ${event}`, data);
+          if (event === 'demo.ping') {
+            const reply = { source: id, sequence: data.sequence };
+            log(mfeLog, '→ Shell: demo.pong', reply);
+            mfe.sendEventToHost('demo.pong', reply);
+          }
+        });
+
+        sendButton.onclick = () => {
+          const data = { source: id, sequence: ++sequence, ...detail };
+          log(mfeLog, `→ Shell: ${action}`, data);
+          mfe.sendEventToHost(action, data);
+        };
+        mfe.announceToHost(id);
+      }
+    </script>
+  </body>
+</html>

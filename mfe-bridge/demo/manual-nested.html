@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shell · Manual nested iframes</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body data-page="shell">
+    <main class="panel shell">
+      <h1>Shell · Manual nested iframes</h1>
+      <p>Shell ↔ A ↔ B. A is Shell’s child and B’s host. Every handshake step is a button.</p>
+      <nav aria-label="Scenarios">
+        <a href="/shell-nested.html">1. Nested iframes</a>
+        <a href="/shell-siblings.html">2. Sibling iframes</a>
+        <a href="/shell-inline.html">3. Inline MFEs</a>
+        <a href="/manual-nested.html" aria-current="page">Manual 1. Nested</a>
+        <a href="/manual-siblings.html">Manual 2. Siblings</a>
+        <a href="/manual-inline.html">Manual 3. Inline</a>
+      </nav>
+      <div class="links">
+        <span id="child-a" class="connection" role="status">Child A: not registered</span>
+      </div>
+      <div class="actions">
+        <button id="register-a">Register A</button>
+        <button id="ack-a" disabled>Send ack to A</button>
+        <button id="ping-a" disabled>Ping A</button>
+        <button id="ping-b" disabled>Ping B via A</button>
+      </div>
+      <pre class="log" aria-label="Shell event log" role="log" tabindex="0"></pre>
+      <div class="children">
+        <iframe src="/manual-a.html" title="MFE A" class="nested-frame" data-hosts-b></iframe>
+      </div>
+    </main>
+    <script type="module">
+      import { createBridgeContext } from '/bridge.js';
+
+      const shell = createBridgeContext();
+      const badge = document.querySelector('#child-a');
+      const register = document.querySelector('#register-a');
+      const ack = document.querySelector('#ack-a');
+      const pingA = document.querySelector('#ping-a');
+      const pingB = document.querySelector('#ping-b');
+      let acked = false;
+      let routeReady = false;
+      const output = document.querySelector('.log');
+      const seen = new Set();
+      let a = null;
+      let sequence = 0;
+
+      function log(message, data) {
+        output.append(message, data ? ` ${JSON.stringify(data)}` : '', '\n');
+        output.scrollTop = output.scrollHeight;
+      }
+
+      // onConnection fires on every announce retry until the ack, so count repeats in one line.
+      const connectedLines = new Map();
+      function logConnected(message) {
+        let line = connectedLines.get(message);
+        if (!line) {
+          line = { count: 0, node: document.createTextNode('') };
+          connectedLines.set(message, line);
+          output.append(line.node);
+        }
+        line.count++;
+        line.node.data = `${message}${line.count > 1 ? ` (×${line.count})` : ''}\n`;
+        output.scrollTop = output.scrollHeight;
+      }
+
+      window.addEventListener('bridge-handshake', ({ detail: { type, mfeId } }) => {
+        if (type === 'ack-sent') {
+          seen.clear();
+          acked = true;
+          pingA.disabled = false;
+          pingB.disabled = !routeReady;
+        }
+        if (type === 'ack-pending' && mfeId === 'A') ack.disabled = false;
+        if (seen.has(`${type}:${mfeId}`)) return;
+        seen.add(`${type}:${mfeId}`);
+        log(`⇄ ${type}`, { mfeId });
+      });
+
+      register.onclick = () => {
+        register.disabled = true;
+        badge.textContent = 'Child A: Connecting…';
+        log("registerChildMFE('A')");
+        a = shell.registerChildMFE('A'); // Shell has no direct connector to B.
+
+        a.onConnection(() => {
+          badge.textContent = 'Child A: Connected';
+          badge.classList.add('connected');
+          logConnected('Bridge connected to A');
+          a.sendToMFE('demo.link-ready');
+        });
+
+        a.onEventFromMFE((event, data) => {
+          const from = data?.source === 'B' ? 'B via A' : 'A';
+          log(`← ${from}: ${event}`, data);
+          if (event === 'demo.route-ready') {
+            routeReady = true;
+            pingB.disabled = !acked;
+          }
+          if (event === 'product.selected' || event === 'cart.item-added') {
+            const receipt = { target: data.source, sequence: data.sequence, event };
+            log(`→ ${from}: demo.receipt`, receipt);
+            a.sendToMFE('demo.receipt', receipt);
+          }
+        });
+      };
+
+      ack.onclick = () => {
+        shell.sendAck('A');
+        ack.disabled = true;
+      };
+
+      for (const [button, target, route] of [[pingA, 'A', 'A'], [pingB, 'B', 'B via A']]) {
+        button.onclick = () => {
+          const ping = { target, sequence: ++sequence };
+          log(`→ ${route}: demo.ping`, ping);
+          a.sendToMFE('demo.ping', ping);
+        };
+      }
+    </script>
+  </body>
+</html>

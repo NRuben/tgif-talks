@@ -1,0 +1,5 @@
+{
+  "name": "mfe-bridge-demo",
+  "private": true,
+  "scripts": { "start": "bun server.js" }
+}

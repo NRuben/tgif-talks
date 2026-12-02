@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MFE A · MFE Bridge demo</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body data-page="a">
+    <main class="panel a">
+      <h1>MFE A</h1>
+      <p>Product picker<span id="host-role" hidden> · also hosts MFE B</span></p>
+      <div class="links">
+        <span id="host" class="connection" role="status">Host: None (standalone)</span>
+        <span id="child" class="connection" role="status" hidden>Child B: Connecting…</span>
+      </div>
+      <div class="actions"><button disabled>Select product</button></div>
+      <pre class="log" aria-label="A event log" role="log" tabindex="0"></pre>
+      <div class="children"></div>
+    </main>
+    <script type="module">
+      import { createBridgeContext } from '/bridge.js';
+
+      const a = createBridgeContext();
+      const output = document.querySelector('.log');
+      const hostBadge = document.querySelector('#host');
+      const childBadge = document.querySelector('#child');
+      const button = document.querySelector('button');
+      let shellReady = false;
+      let bReady = false;
+      let sequence = 0;
+
+      function log(message, data) {
+        output.append(message, data ? ` ${JSON.stringify(data)}` : '', '\n');
+        output.scrollTop = output.scrollHeight;
+      }
+
+      function announceBRoute() {
+        if (shellReady && bReady) a.sendEventToHost('demo.route-ready', { target: 'B' });
+      }
+
+      // Only the nested Shell page marks A's iframe as a host for B.
+      const b = window.frameElement?.hasAttribute('data-hosts-b') ? a.registerChildMFE('B') : null;
+      if (b) {
+        document.querySelector('#host-role').hidden = false;
+        childBadge.hidden = false;
+        b.onConnection(() => {
+          childBadge.textContent = 'Child B: Connected';
+          childBadge.classList.add('connected');
+          log('Bridge connected to B');
+          b.sendToMFE('demo.link-ready');
+          bReady = true;
+          announceBRoute();
+        });
+
+        b.onEventFromMFE((event, data) => {
+          log(`← B: ${event}`, data);
+          if (event === 'cart.item-added' || event === 'demo.pong') {
+            log(`Relay B → Shell: ${event}`, data);
+            a.sendEventToHost(event, data);
+          }
+        });
+
+        // Register B and its handlers before loading its document.
+        document.querySelector('.children').innerHTML = '<iframe src="/b.html" title="MFE B" data-host="A"></iframe>';
+      }
+
+      if (window.parent !== window) {
+        hostBadge.textContent = 'Host Shell: Connecting…';
+        a.onEventFromHost((event, data) => {
+          if (event === 'demo.link-ready') {
+            hostBadge.textContent = 'Host Shell: Connected';
+            hostBadge.classList.add('connected');
+            log('Bridge connected to Shell');
+            button.disabled = false;
+            shellReady = true;
+            announceBRoute();
+            return;
+          }
+
+          log(`← Shell: ${event}`, data);
+          if (b && data?.target === 'B' && (event === 'demo.ping' || event === 'demo.receipt')) {
+            log(`Relay Shell → B: ${event}`, data);
+            b.sendToMFE(event, data);
+          } else if (event === 'demo.ping' && data?.target === 'A') {
+            const reply = { source: 'A', sequence: data.sequence };
+            log('→ Shell: demo.pong', reply);
+            a.sendEventToHost('demo.pong', reply);
+          }
+        });
+
+        button.onclick = () => {
+          const data = { source: 'A', sequence: ++sequence, sku: 'NOTEBOOK' };
+          log('→ Shell: product.selected', data);
+          a.sendEventToHost('product.selected', data);
+        };
+        a.announceToHost('A');
+      }
+    </script>
+  </body>
+</html>

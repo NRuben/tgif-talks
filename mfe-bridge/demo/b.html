@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MFE B · MFE Bridge demo</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body data-page="b">
+    <main class="panel b">
+      <h1>MFE B</h1>
+      <p>Cart</p>
+      <div class="links"><span class="connection" role="status">Host: None (standalone)</span></div>
+      <div class="actions"><button disabled>Add item</button></div>
+      <pre class="log" aria-label="B event log" role="log" tabindex="0"></pre>
+    </main>
+    <script type="module">
+      import { createBridgeContext } from '/bridge.js';
+
+      if (window.parent !== window) {
+        const host = window.frameElement?.dataset.host ?? 'Shell';
+        const b = createBridgeContext();
+        const badge = document.querySelector('.connection');
+        const button = document.querySelector('button');
+        const output = document.querySelector('.log');
+        let sequence = 0;
+
+        function log(message, data) {
+          output.append(message, data ? ` ${JSON.stringify(data)}` : '', '\n');
+          output.scrollTop = output.scrollHeight;
+        }
+
+        badge.textContent = `Host ${host}: Connecting…`;
+        b.onEventFromHost((event, data) => {
+          if (event === 'demo.link-ready') {
+            badge.textContent = `Host ${host}: Connected`;
+            badge.classList.add('connected');
+            log(`Bridge connected to ${host}`);
+            button.disabled = false;
+            return;
+          }
+          log(`← ${host}: ${event}`, data);
+          if (event === 'demo.ping') {
+            const reply = { source: 'B', sequence: data.sequence };
+            log(`→ ${host}: demo.pong`, reply);
+            b.sendEventToHost('demo.pong', reply);
+          }
+        });
+
+        button.onclick = () => {
+          const data = { source: 'B', sequence: ++sequence, sku: 'NOTEBOOK', quantity: 1 };
+          log(`→ ${host}: cart.item-added`, data);
+          b.sendEventToHost('cart.item-added', data);
+        };
+        b.announceToHost('B');
+      }
+    </script>
+  </body>
+</html>

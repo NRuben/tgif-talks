@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Two shells · one MFE</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body data-page="shell">
+    <main class="panel shell">
+      <h1>Two Shells · one MFE</h1>
+      <p>Shell A, Shell B and MFE C in one window, without iframes. Both shells register C. Can C be connected to both?</p>
+      <nav aria-label="Scenarios">
+        <a href="/shell-nested.html">1. Nested iframes</a>
+        <a href="/shell-siblings.html">2. Sibling iframes</a>
+        <a href="/shell-inline.html">3. Inline MFEs</a>
+        <a href="/manual-nested.html">Manual 1. Nested</a>
+        <a href="/manual-siblings.html">Manual 2. Siblings</a>
+        <a href="/manual-inline.html">Manual 3. Inline</a>
+        <a href="/manual-two-shells.html" aria-current="page">Manual 4. Two shells</a>
+      </nav>
+      <div class="children">
+        <section id="shell-a" class="panel a">
+          <h2>Shell A</h2>
+          <p>Host, registers C</p>
+          <div class="links"><span class="connection" role="status">Child C: not registered</span></div>
+          <div class="actions">
+            <button id="register-a">Register C</button>
+            <button id="ack-a" disabled>Send ack to C</button>
+            <button id="ping-a" disabled>Ping C</button>
+          </div>
+          <pre class="log" aria-label="Shell A event log" role="log" tabindex="0"></pre>
+        </section>
+        <section id="shell-b" class="panel b">
+          <h2>Shell B</h2>
+          <p>Second host, also registers C</p>
+          <div class="links"><span class="connection" role="status">Child C: not registered</span></div>
+          <div class="actions">
+            <button id="register-b">Register C</button>
+            <button id="ack-b" disabled>Send ack to C</button>
+            <button id="ping-b" disabled>Ping C</button>
+          </div>
+          <pre class="log" aria-label="Shell B event log" role="log" tabindex="0"></pre>
+        </section>
+        <section id="mfe-c" class="panel c">
+          <h2>MFE C</h2>
+          <p>Announces to its host. It has only one host handle.</p>
+          <div class="links"><span class="connection" role="status">Host: not announced</span></div>
+          <div class="actions">
+            <button id="c-announce">Announce C to host</button>
+            <button id="c-reset">Reset announce</button>
+            <button id="c-send" disabled>Send event to host</button>
+          </div>
+          <pre class="log" aria-label="C event log" role="log" tabindex="0"></pre>
+        </section>
+      </div>
+    </main>
+    <script type="module">
+      import { createBridgeContext } from '/bridge.js';
+
+      const hosts = {
+        A: createBridgeContext(),
+        B: createBridgeContext(),
+      };
+      const mfe = createBridgeContext();
+      for (const [name, bridge] of Object.entries({ ...hosts, C: mfe })) bridge.setDebugLabel(name);
+
+      const logs = {
+        A: document.querySelector('#shell-a .log'),
+        B: document.querySelector('#shell-b .log'),
+        C: document.querySelector('#mfe-c .log'),
+      };
+      const cBadge = document.querySelector('#mfe-c .connection');
+      const cSend = document.querySelector('#c-send');
+      const seen = { A: new Set(), B: new Set(), C: new Set() };
+      let sequence = 0;
+      let pingSequence = 0;
+
+      function log(who, message, data) {
+        logs[who].append(message, data ? ` ${JSON.stringify(data)}` : '', '\n');
+        logs[who].scrollTop = logs[who].scrollHeight;
+      }
+
+      // onConnection fires on every announce retry until the ack, so count repeats in one line.
+      const connectedLines = new Map();
+      function logConnected(who, message) {
+        const key = `${who}:${message}`;
+        let line = connectedLines.get(key);
+        if (!line) {
+          line = { count: 0, node: document.createTextNode('') };
+          connectedLines.set(key, line);
+          logs[who].append(line.node);
+        }
+        line.count++;
+        line.node.data = `${message}${line.count > 1 ? ` (×${line.count})` : ''}\n`;
+        logs[who].scrollTop = logs[who].scrollHeight;
+      }
+
+      window.addEventListener('bridge-handshake', ({ detail: { type, mfeId, attempt, instance } }) => {
+        const who = instance;
+        if (!logs[who]) return;
+        if (type === 'announce-attempt') {
+          if (!cBadge.classList.contains('connected')) cBadge.textContent = `Host: Connecting… (try ${attempt})`;
+          return;
+        }
+        if (type === 'announce-start') for (const set of Object.values(seen)) set.clear();
+        if (type === 'ack-sent' || type === 'announce-reset') seen[who].clear();
+        if (who !== 'C') {
+          const key = who.toLowerCase();
+          if (type === 'ack-pending') document.querySelector(`#ack-${key}`).disabled = false;
+          if (type === 'ack-sent') document.querySelector(`#ping-${key}`).disabled = false;
+        }
+        if (seen[who].has(type)) return;
+        seen[who].add(type);
+        log(who, `⇄ ${type}`, { mfeId });
+      });
+
+      for (const [who, bridge] of Object.entries(hosts)) {
+        const key = who.toLowerCase();
+        const panel = document.querySelector(`#shell-${key}`);
+        const badge = panel.querySelector('.connection');
+        const register = document.querySelector(`#register-${key}`);
+        const ack = document.querySelector(`#ack-${key}`);
+        const ping = document.querySelector(`#ping-${key}`);
+        let child = null;
+
+        register.onclick = () => {
+          register.disabled = true;
+          badge.textContent = 'Child C: Connecting…';
+          log(who, "registerChildMFE('C')");
+          child = bridge.registerChildMFE('C');
+
+          child.onConnection(() => {
+            badge.textContent = 'Child C: Connected';
+            badge.classList.add('connected');
+            logConnected(who, 'Bridge connected to C');
+            child.sendToMFE('demo.link-ready', { from: who });
+          });
+
+          child.onEventFromMFE((event, data) => log(who, `← C: ${event}`, data));
+        };
+
+        ack.onclick = () => {
+          bridge.sendAck('C');
+          ack.disabled = true;
+        };
+
+        ping.onclick = () => {
+          const data = { from: who, sequence: ++pingSequence };
+          log(who, '→ C: demo.ping', data);
+          child.sendToMFE('demo.ping', data);
+        };
+      }
+
+      mfe.onEventFromHost((event, data) => {
+        if (event === 'demo.link-ready') {
+          cBadge.textContent = 'Host: Connected';
+          cBadge.classList.add('connected');
+          logConnected('C', `Bridge connected to Shell ${data.from}`);
+          cSend.disabled = false;
+          return;
+        }
+        log('C', `← Shell ${data?.from}: ${event}`, data);
+        if (event === 'demo.ping') {
+          const reply = { to: data.from, sequence: data.sequence };
+          log('C', '→ host: demo.pong', reply);
+          mfe.sendEventToHost('demo.pong', reply);
+        }
+      });
+
+      document.querySelector('#c-announce').onclick = () => {
+        cBadge.textContent = 'Host: Connecting…';
+        mfe.announceToHost('C');
+      };
+      document.querySelector('#c-reset').onclick = () => mfe.resetAnnounce();
+      cSend.onclick = () => {
+        const data = { source: 'C', sequence: ++sequence };
+        log('C', '→ host: demo.hello', data);
+        mfe.sendEventToHost('demo.hello', data);
+      };
+    </script>
+  </body>
+</html>
