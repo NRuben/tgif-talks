@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="860" viewBox="0 0 1600 860">
+  <title>Policies: Derselbe Ausweis erfüllt die Regel von Club A, aber nicht die von Club B</title>
+  <defs>
+    <linearGradient id="card" x2="1" y2="1">
+      <stop stop-color="#283752"/><stop offset="1" stop-color="#151d32"/>
+    </linearGradient>
+    <linearGradient id="panel" x2="0" y2="1">
+      <stop stop-color="#171d32"/><stop offset="1" stop-color="#0e1323"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M1 1 8 5 1 9" fill="none" stroke="#65718f" stroke-width="1.8"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="860" fill="#080b16"/>
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+    <text x="72" y="83" fill="#8794b3" font-size="23" font-weight="600" letter-spacing="4">DIESELBEN ANGABEN. ANDERE REGELN.</text>
+    <g transform="translate(72 262)">
+      <rect width="448" height="286" rx="25" fill="url(#card)" stroke="#53627f" stroke-width="2"/>
+      <text x="30" y="49" fill="#c3cde3" font-size="20" font-weight="700" letter-spacing="4">AUSWEIS</text>
+      <rect x="30" y="80" width="119" height="151" rx="13" fill="#111a2d"/>
+      <circle cx="90" cy="127" r="28" fill="#c5cee1"/>
+      <path d="M45 212V199Q45 160 90 160Q135 160 135 199V212Z" fill="#7f91b3"/>
+      <text x="182" y="108" fill="#9caac6" font-size="21">ALTER</text>
+      <text x="180" y="161" fill="#f5f7ff" font-size="49" font-weight="700">20</text>
+      <text x="182" y="202" fill="#9caac6" font-size="19">STAATSANGEHÖRIGKEIT</text>
+      <text x="180" y="247" fill="#f5f7ff" font-size="36" font-weight="700">DE</text>
+    </g>
+    <path d="M520 405H583V133H1322" fill="none" stroke="#4b5876" stroke-width="3"/>
+    <path d="M866 133V173M1322 133V173" fill="none" stroke="#65718f" stroke-width="3" marker-end="url(#arrow)"/>
+    <g transform="translate(688 190)">
+      <rect width="356" height="548" rx="26" fill="url(#panel)" stroke="#2d354d" stroke-width="2"/>
+      <text x="178" y="61" text-anchor="middle" fill="#f5f7ff" font-size="33" font-weight="700">CLUB A</text>
+      <path d="M111 283V171A67 67 0 0 1 245 171V283" fill="#0a0e1a" stroke="#b69aff" stroke-width="5"/>
+      <path d="M124 283V174A54 54 0 0 1 232 174V283" fill="none" stroke="#b69aff" stroke-opacity="0.16" stroke-width="10"/>
+      <circle cx="219" cy="238" r="5" fill="#b69aff"/>
+      <rect x="33" y="315" width="290" height="113" rx="17" fill="#20263c"/>
+      <text x="178" y="384" text-anchor="middle" fill="#eef2ff" font-size="33" font-weight="600">Alter ≥ 18</text>
+      <path d="m104 479 12 12 23-27" fill="none" stroke="#5ee6ae" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="155" y="492" fill="#5ee6ae" font-size="28" font-weight="700">REIN</text>
+    </g>
+    <g transform="translate(1144 190)">
+      <rect width="356" height="548" rx="26" fill="url(#panel)" stroke="#2d354d" stroke-width="2"/>
+      <text x="178" y="61" text-anchor="middle" fill="#f5f7ff" font-size="33" font-weight="700">CLUB B</text>
+      <path d="M111 283V171A67 67 0 0 1 245 171V283" fill="#0a0e1a" stroke="#b69aff" stroke-width="5"/>
+      <path d="M124 283V174A54 54 0 0 1 232 174V283" fill="none" stroke="#b69aff" stroke-opacity="0.16" stroke-width="10"/>
+      <circle cx="219" cy="238" r="5" fill="#b69aff"/>
+      <rect x="33" y="315" width="290" height="113" rx="17" fill="#20263c"/>
+      <text x="178" y="361" text-anchor="middle" fill="#eef2ff" font-size="32" font-weight="600">Alter ≥ 21</text>
+      <text x="178" y="403" text-anchor="middle" fill="#c8b8f6" font-size="27" font-weight="600">UND DE</text>
+      <path d="m94 468 23 23m0-23-23 23" fill="none" stroke="#fb6f7a" stroke-width="6" stroke-linecap="round"/>
+      <text x="137" y="492" fill="#fb6f7a" font-size="28" font-weight="700">STOPP</text>
+    </g>
+  </g>
+</svg>

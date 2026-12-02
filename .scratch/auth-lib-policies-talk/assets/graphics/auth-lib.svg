@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="860" viewBox="0 0 1600 860">
+  <title>Die Auth-Lib prüft das Token, bildet Rollen und Attribute ab und stellt Policy-Ergebnisse bereit</title>
+  <defs>
+    <linearGradient id="panel" x2="0" y2="1"><stop stop-color="#202940"/><stop offset="1" stop-color="#111728"/></linearGradient>
+  </defs>
+  <rect width="1600" height="860" fill="#080b16"/>
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+    <text x="72" y="83" fill="#8794b3" font-size="23" font-weight="600" letter-spacing="4">ANGABEN REIN. BERECHTIGUNGEN RAUS.</text>
+    <rect x="72" y="314" width="264" height="218" rx="25" fill="url(#panel)" stroke="#2d354d" stroke-width="2"/>
+    <rect x="103" y="348" width="47" height="38" rx="9" fill="#243755" stroke="#79aaff" stroke-width="2"/>
+    <path d="M113 360h26m-26 12h17" stroke="#79aaff" stroke-width="3"/>
+    <text x="103" y="441" fill="#eef2ff" font-size="33" font-weight="700">Token</text>
+    <text x="103" y="487" fill="#a6b3cf" font-size="24">Rollen, Claims</text>
+    <path d="M336 423H410m-11-9 11 9-11 9" fill="none" stroke="#65718f" stroke-width="3"/>
+    <rect x="438" y="191" width="686" height="469" rx="29" fill="#0e1425" stroke="#3e4d6c" stroke-width="2"/>
+    <text x="478" y="254" fill="#eef2ff" font-size="35" font-weight="700">Auth-Lib</text>
+    <rect x="478" y="310" width="264" height="102" rx="18" fill="url(#panel)" stroke="#2d354d" stroke-width="2"/>
+    <path d="m500 361 9 10 18-21" fill="none" stroke="#79aaff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="545" y="371" fill="#eef2ff" font-size="26" font-weight="600">Token prüfen</text>
+    <path d="M610 412V447m-9-11 9 11 9-11" fill="none" stroke="#65718f" stroke-width="3"/>
+    <rect x="478" y="468" width="264" height="112" rx="18" fill="url(#panel)" stroke="#2d354d" stroke-width="2"/>
+    <text x="610" y="513" text-anchor="middle" fill="#eef2ff" font-size="27" font-weight="600">Rollen</text>
+    <text x="610" y="550" text-anchor="middle" fill="#a6b3cf" font-size="25">+ Attribute</text>
+    <path d="M742 524H793m-11-9 11 9-11 9" fill="none" stroke="#65718f" stroke-width="3"/>
+    <rect x="815" y="468" width="269" height="112" rx="18" fill="#25223d" stroke="#b69aff" stroke-width="2"/>
+    <text x="950" y="513" text-anchor="middle" fill="#d6c9ff" font-size="29" font-weight="700">Policy Engine</text>
+    <text x="950" y="550" text-anchor="middle" fill="#b9a6ec" font-size="24">auswerten</text>
+    <rect x="1185" y="191" width="335" height="195" rx="25" fill="url(#panel)" stroke="#2d354d" stroke-width="2"/>
+    <text x="1216" y="244" fill="#a6b3cf" font-size="22" letter-spacing="2">POLICY-QUELLE</text>
+    <text x="1216" y="296" fill="#eef2ff" font-size="30" font-weight="600">Katalog</text>
+    <text x="1216" y="339" fill="#eef2ff" font-size="30" font-weight="600">+ DPL-Regeln</text>
+    <path d="M1352 386V524H1107m11-9-11 9 11 9" fill="none" stroke="#65718f" stroke-width="3"/>
+    <path d="M950 580V735H1164m-11-9 11 9-11 9" fill="none" stroke="#5ee6ae" stroke-width="3"/>
+    <rect x="793" y="674" width="315" height="45" rx="22" fill="#16362d"/>
+    <text x="950" y="705" text-anchor="middle" fill="#5ee6ae" font-size="23" font-weight="600">POLICY_*-Authorities</text>
+    <rect x="1185" y="661" width="335" height="148" rx="25" fill="url(#panel)" stroke="#2d354d" stroke-width="2"/>
+    <text x="1352" y="723" text-anchor="middle" fill="#eef2ff" font-size="31" font-weight="700">Anwendung</text>
+    <text x="1352" y="769" text-anchor="middle" fill="#a6b3cf" font-size="25">Ergebnis prüfen</text>
+  </g>
+</svg>

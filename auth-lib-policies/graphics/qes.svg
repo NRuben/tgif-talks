@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="860" viewBox="0 0 1600 860">
+  <title>VB ohne und mit QES-Erlaubnis: dieselbe Rolle, unterschiedliche QES-Policy und Schulungsflags</title>
+  <defs><linearGradient id="panel" x2="0" y2="1"><stop stop-color="#202940"/><stop offset="1" stop-color="#111728"/></linearGradient></defs>
+  <rect width="1600" height="860" fill="#080b16"/>
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+    <text x="72" y="83" fill="#8794b3" font-size="23" font-weight="600" letter-spacing="3">GLEICHE ROLLE. DIE QUALIFIKATION MACHT DEN UNTERSCHIED.</text>
+    <text x="72" y="174" fill="#a6b3cf" font-size="24" font-weight="600">ROLLE + DVAG-ERLAUBNIS</text>
+    <text x="659" y="174" fill="#a6b3cf" font-size="24" font-weight="600">DIESELBE REGEL</text>
+    <text x="1197" y="174" fill="#a6b3cf" font-size="24" font-weight="600">QES-ERGEBNIS</text>
+    <g transform="translate(72 216)">
+      <rect width="444" height="214" rx="25" fill="url(#panel)" stroke="#2d354d" stroke-width="2"/>
+      <circle cx="61" cy="66" r="24" fill="#c5cee1"/>
+      <path d="M26 143V130Q26 99 61 99Q96 99 96 130V143Z" fill="#7f91b3"/>
+      <text x="127" y="75" fill="#eef2ff" font-size="32" font-weight="700">Rolle: vb</text>
+      <rect x="127" y="112" width="273" height="58" rx="16" fill="#351e2a"/>
+      <text x="152" y="150" fill="#fb6f7a" font-size="28" font-weight="600">ohne qes</text>
+    </g>
+    <g transform="translate(72 511)">
+      <rect width="444" height="214" rx="25" fill="url(#panel)" stroke="#2d354d" stroke-width="2"/>
+      <circle cx="61" cy="66" r="24" fill="#c5cee1"/>
+      <path d="M26 143V130Q26 99 61 99Q96 99 96 130V143Z" fill="#7f91b3"/>
+      <text x="127" y="75" fill="#eef2ff" font-size="32" font-weight="700">Rolle: vb</text>
+      <rect x="127" y="112" width="273" height="58" rx="16" fill="#17362e"/>
+      <text x="152" y="150" fill="#5ee6ae" font-size="28" font-weight="600">mit qes</text>
+    </g>
+    <path d="M534 323H610m-11-9 11 9-11 9M534 618H610m-11-9 11 9-11 9" fill="none" stroke="#65718f" stroke-width="3"/>
+    <g transform="translate(633 246)">
+      <rect width="438" height="154" rx="24" fill="#25223d" stroke="#b69aff" stroke-width="2"/>
+      <text x="219" y="57" text-anchor="middle" fill="#d6c9ff" font-size="32" font-weight="700">vb UND qes</text>
+      <text x="219" y="112" text-anchor="middle" fill="#fb6f7a" font-size="27" font-weight="600">Bedingung nicht erfüllt</text>
+    </g>
+    <g transform="translate(633 541)">
+      <rect width="438" height="154" rx="24" fill="#25223d" stroke="#b69aff" stroke-width="2"/>
+      <text x="219" y="57" text-anchor="middle" fill="#d6c9ff" font-size="32" font-weight="700">vb UND qes</text>
+      <text x="219" y="112" text-anchor="middle" fill="#5ee6ae" font-size="27" font-weight="600">Bedingung erfüllt</text>
+    </g>
+    <path d="M1090 323H1165m-11-9 11 9-11 9M1090 618H1165m-11-9 11 9-11 9" fill="none" stroke="#65718f" stroke-width="3"/>
+    <rect x="1188" y="246" width="340" height="154" rx="24" fill="#351e2a"/>
+    <text x="1215" y="302" fill="#fb6f7a" font-size="29" font-weight="700">Policy nicht erlaubt</text>
+    <text x="1215" y="355" fill="#d4a8b9" font-size="26">Schulungsflag: false</text>
+    <rect x="1188" y="541" width="340" height="154" rx="24" fill="#15352c"/>
+    <text x="1215" y="597" fill="#5ee6ae" font-size="29" font-weight="700">Policy erlaubt</text>
+    <text x="1215" y="650" fill="#a1caba" font-size="26">Schulungsflag: true</text>
+    <text x="800" y="804" text-anchor="middle" fill="#a6b3cf" font-size="27">Aufrufen und Tätigen bleiben in beiden Fällen erlaubt.</text>
+  </g>
+</svg>

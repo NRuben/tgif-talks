@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="860" viewBox="0 0 1600 860">
+  <title>Dieselbe Tätigen-Policy erlaubt noch keinen Zugriff auf jeden Abschluss</title>
+  <defs><linearGradient id="panel" x2="0" y2="1"><stop stop-color="#202940"/><stop offset="1" stop-color="#111728"/></linearGradient></defs>
+  <rect width="1600" height="860" fill="#080b16"/>
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+    <text x="72" y="83" fill="#8794b3" font-size="23" font-weight="600" letter-spacing="3">GLEICHE POLICY. ANDERER OBJEKTZUGRIFF.</text>
+    <text x="72" y="174" fill="#a6b3cf" font-size="24" font-weight="600">ANMELDUNG</text>
+    <text x="631" y="174" fill="#a6b3cf" font-size="24" font-weight="600">DERSELBE ABSCHLUSS</text>
+    <text x="1240" y="174" fill="#a6b3cf" font-size="24" font-weight="600">EINWILLIGUNG ÄNDERN</text>
+    <g transform="translate(72 216)">
+      <rect width="444" height="221" rx="25" fill="url(#panel)" stroke="#2d354d" stroke-width="2"/>
+      <circle cx="61" cy="66" r="24" fill="#c5cee1"/>
+      <path d="M26 143V130Q26 99 61 99Q96 99 96 130V143Z" fill="#7f91b3"/>
+      <text x="127" y="72" fill="#eef2ff" font-size="32" font-weight="700">VB-Kontext A</text>
+      <rect x="127" y="108" width="281" height="69" rx="17" fill="#17362e"/>
+      <text x="149" y="137" fill="#a1caba" font-size="22">Tätigen-Policy</text>
+      <text x="149" y="165" fill="#5ee6ae" font-size="25" font-weight="700">vorhanden</text>
+    </g>
+    <g transform="translate(72 511)">
+      <rect width="444" height="221" rx="25" fill="url(#panel)" stroke="#2d354d" stroke-width="2"/>
+      <circle cx="61" cy="66" r="24" fill="#c5cee1"/>
+      <path d="M26 143V130Q26 99 61 99Q96 99 96 130V143Z" fill="#7f91b3"/>
+      <text x="127" y="72" fill="#eef2ff" font-size="32" font-weight="700">VB-Kontext B</text>
+      <rect x="127" y="108" width="281" height="69" rx="17" fill="#17362e"/>
+      <text x="149" y="137" fill="#a1caba" font-size="22">Tätigen-Policy</text>
+      <text x="149" y="165" fill="#5ee6ae" font-size="25" font-weight="700">vorhanden</text>
+    </g>
+    <path d="M534 326H599m-11-9 11 9-11 9M534 621H599m-11-9 11 9-11 9" fill="none" stroke="#65718f" stroke-width="3"/>
+    <g transform="translate(622 216)">
+      <rect width="493" height="221" rx="25" fill="url(#panel)" stroke="#2d354d" stroke-width="2"/>
+      <path d="M47 48H106L129 71V163H47Z M106 48V71H129" fill="#1c2d46" stroke="#7e9ec7" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M64 96H111M64 116H111M64 136H97" stroke="#7e9ec7" stroke-width="3"/>
+      <text x="162" y="77" fill="#eef2ff" font-size="31" font-weight="700">Abschluss A</text>
+      <text x="162" y="119" fill="#a6b3cf" font-size="25">gehört zu Kontext A</text>
+      <text x="162" y="173" fill="#5ee6ae" font-size="26" font-weight="600">Zuordnung passt</text>
+    </g>
+    <g transform="translate(622 511)">
+      <rect width="493" height="221" rx="25" fill="url(#panel)" stroke="#2d354d" stroke-width="2"/>
+      <path d="M47 48H106L129 71V163H47Z M106 48V71H129" fill="#1c2d46" stroke="#7e9ec7" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M64 96H111M64 116H111M64 136H97" stroke="#7e9ec7" stroke-width="3"/>
+      <text x="162" y="77" fill="#eef2ff" font-size="31" font-weight="700">Abschluss A</text>
+      <text x="162" y="119" fill="#a6b3cf" font-size="25">gehört zu Kontext A</text>
+      <text x="162" y="173" fill="#fb6f7a" font-size="26" font-weight="600">Zuordnung passt nicht</text>
+    </g>
+    <path d="M1134 326H1200m-11-9 11 9-11 9M1134 621H1200m-11-9 11 9-11 9" fill="none" stroke="#65718f" stroke-width="3"/>
+    <rect x="1224" y="270" width="304" height="112" rx="24" fill="#15352c"/>
+    <path d="m1250 323 14 15 27-33" fill="none" stroke="#5ee6ae" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1310" y="339" fill="#5ee6ae" font-size="30" font-weight="700">ERLAUBT</text>
+    <rect x="1224" y="565" width="304" height="112" rx="24" fill="#351e2a"/>
+    <path d="m1256 606 28 28m0-28-28 28" fill="none" stroke="#fb6f7a" stroke-width="6" stroke-linecap="round"/>
+    <text x="1310" y="634" fill="#fb6f7a" font-size="29" font-weight="700">ABGELEHNT</text>
+  </g>
+</svg>

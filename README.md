@@ -5,6 +5,7 @@ Most talks use Presenterm.
 
 ## Talks
 
+- `auth-lib-policies/`: Auth-Lib und Policies – Berechtigungsmodell, Abschluss-Implementierung und Tests.
 - `cosmos-postgres-migration-plan/`: Disposable One-Time Code.
 - `exposed/`: Warum mich `JPA`/`Hibernate` nervt und warum `Exposed` angenehmer ist.
 - `otel-business-events/`: OpenTelemetry, Metriken und Business Events.
@@ -15,4 +16,3 @@ Most talks use Presenterm.
 - Put demo code or commands next to the talk when they belong to the presentation.
 - Keep generated exports in an `export/` folder if needed.
 - Extract only durable, reusable lessons into agent knowledge notes.
-

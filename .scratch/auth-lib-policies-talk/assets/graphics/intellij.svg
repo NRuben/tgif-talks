@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="860" viewBox="0 0 1600 860">
+  <title>Drei Fälle im Abschluss: Einwilligung ändern, QES-Erlaubnis prüfen und Migration ist nicht 1:1</title>
+  <defs>
+    <linearGradient id="panel" x2="0" y2="1"><stop stop-color="#202940"/><stop offset="1" stop-color="#111728"/></linearGradient>
+  </defs>
+  <rect width="1600" height="860" fill="#080b16"/>
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+    <g transform="translate(72 150)">
+      <rect width="444" height="554" rx="28" fill="url(#panel)" stroke="#2d354d" stroke-width="2"/>
+      <path d="M109 94H261L309 143V340Q309 357 292 357H109Q92 357 92 340V111Q92 94 109 94Z" fill="#17253b" stroke="#7e9ec7" stroke-width="4"/>
+      <path d="M261 94V143H309" fill="none" stroke="#7e9ec7" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M126 166H232M126 202H266M174 249H266M174 295H237" fill="none" stroke="#536d91" stroke-width="5" stroke-linecap="round"/>
+      <path d="m124 247 9 10 17-22m-26 57 9 10 17-22" fill="none" stroke="#5ee6ae" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="rotate(39 314 259)">
+        <rect x="301" y="170" width="26" height="159" rx="8" fill="#5ee6ae"/>
+        <path d="M301 313H327L314 349Z" fill="#e2b7a1"/>
+        <path d="m309 335 5 14 5-14" fill="#263047"/>
+        <path d="M301 192H327" stroke="#173c30" stroke-width="5"/>
+      </g>
+      <path d="M297 322 351 340V380Q351 421 297 446Q243 421 243 380V340Z" fill="#153b32" stroke="#5ee6ae" stroke-width="4"/>
+      <path d="m272 380 17 18 34-41" fill="none" stroke="#5ee6ae" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="222" y="506" text-anchor="middle" fill="#eef2ff" font-size="34" font-weight="700">Einwilligung ändern</text>
+    </g>
+    <g transform="translate(578 150)">
+      <rect width="444" height="554" rx="28" fill="url(#panel)" stroke="#2d354d" stroke-width="2"/>
+      <rect x="52" y="141" width="340" height="215" rx="22" fill="#292b47" stroke="#9282bb" stroke-width="3"/>
+      <rect x="77" y="174" width="95" height="139" rx="13" fill="#171a30"/>
+      <circle cx="125" cy="218" r="24" fill="#c9c4df"/>
+      <path d="M91 289V277Q91 251 125 251Q159 251 159 277V289Z" fill="#8d81b0"/>
+      <text x="202" y="226" fill="#e3d9ff" font-size="40" font-weight="700">QES</text>
+      <path d="M203 253H350M203 279H319" stroke="#6d608f" stroke-width="5" stroke-linecap="round"/>
+      <path d="m292 330 25-15 28 9 20-1 16 23 21 15-3 28 3 22-21 17-16 22-29-2-19 8-25-17-23-7-4-27-11-21 12-26 1-23Z" fill="#302747" stroke="#b69aff" stroke-width="3"/>
+      <circle cx="335" cy="382" r="39" fill="#403357"/>
+      <path d="m315 381 14 15 28-33" fill="none" stroke="#cdb7ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="222" y="506" text-anchor="middle" fill="#eef2ff" font-size="34" font-weight="700">QES-Erlaubnis prüfen</text>
+    </g>
+    <g transform="translate(1084 150)">
+      <rect width="444" height="554" rx="28" fill="url(#panel)" stroke="#2d354d" stroke-width="2"/>
+      <text x="129" y="115" text-anchor="middle" fill="#a6b3cf" font-size="22" font-weight="600" letter-spacing="2">ALT</text>
+      <text x="315" y="115" text-anchor="middle" fill="#a6b3cf" font-size="22" font-weight="600" letter-spacing="2">NEU</text>
+      <path d="M75 335V207A54 54 0 0 1 183 207V335" fill="#0a0e1a" stroke="#7e9ec7" stroke-width="4"/>
+      <path d="M261 335V207A54 54 0 0 1 369 207V335" fill="#0a0e1a" stroke="#ffba83" stroke-width="4"/>
+      <circle cx="163" cy="275" r="4" fill="#7e9ec7"/>
+      <circle cx="349" cy="275" r="4" fill="#ffba83"/>
+      <circle cx="129" cy="262" r="18" fill="#c5cee1"/>
+      <path d="M103 317V306Q103 285 129 285Q155 285 155 306V317Z" fill="#7f91b3"/>
+      <circle cx="315" cy="262" r="18" fill="#c5cee1"/>
+      <path d="M289 317V306Q289 285 315 285Q341 285 341 306V317Z" fill="#7f91b3"/>
+      <path d="m107 388 15 16 30-36" fill="none" stroke="#5ee6ae" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="m300 372 30 30m0-30-30 30" fill="none" stroke="#fb6f7a" stroke-width="6" stroke-linecap="round"/>
+      <text x="222" y="506" text-anchor="middle" fill="#eef2ff" font-size="32" font-weight="700">Migration ist nicht 1:1</text>
+    </g>
+  </g>
+</svg>
