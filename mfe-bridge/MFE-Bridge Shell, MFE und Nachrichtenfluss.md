@@ -9,14 +9,28 @@ Beide Seiten tauschen Nachrichten über denselben [Channel][g-channel] aus:
 Die [Shell][g-shell] nutzt das [Bridge-Handle][g-bridge-handle] für das Kind;
 das [MFE][g-mfe] sendet über seinen [Bridge-Kontext][g-bridge-kontext] zur [Shell][g-shell].
 
+**Attribute und Events nutzen denselben Channel, verhalten sich aber unterschiedlich.**
+Mit `sendAttributes(...)` übergibt die Shell Kontext an das Kind-MFE.
+Die Bridge merkt sich die zuletzt gesendeten Werte pro Attribut und sendet sie bei einer
+neuen Port-Zuordnung erneut.
+Normale Events werden nicht als Attributzustand gespeichert und bei einer neuen Port-Zuordnung
+nicht erneut gesendet, wenn sie schon übertragen wurden.
+
 ```mermaid
 sequenceDiagram
     participant S as Bridge-Kontext der Shell
     participant M as Bridge-Kontext des MFE
     S->>S: Kind-MFE mit Bridge-ID registrieren
-    M->>S: Verbindung mit derselben Bridge-ID initialisieren (Announce)
+    opt Startattribute vorab setzen
+        S->>S: sendAttributes(...) am Bridge-Handle
+    end
+    M->>M: Empfangs-Callback registrieren (onEventFromHost)
+    M->>S: Mit derselben Bridge-ID anmelden (Announce)
+    opt Attribute vorgemerkt
+        S-->>M: mfe-bridge:attributes über den Channel (vor dem ACK)
+    end
     S-->>M: Anmeldung bestätigen (ACK)
-    S<<->>M: Nachrichten über denselben Channel
+    S<<->>M: Normale Events über denselben Channel
 ```
 
 ## 1. [Shell][g-shell]: [Bridge-Handle][g-bridge-handle] vorbereiten
