@@ -10,3 +10,7 @@
 export/
 *.pdf
 *.png
+
+# Diagram images used by the MFE Bridge deck
+!mfe-bridge/graphics/diagramme-[1-5].png
+!mfe-bridge/graphics/handshake-detail.png

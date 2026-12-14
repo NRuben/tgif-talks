@@ -137,11 +137,11 @@ block-beta
         space SS["Anmeldestatus {announcedToHost}<br/>0 (kein eigener Announce)"] CO["Bridge-Handle {MFEConnector}"]
 
         space:3
-        SL["Fenster-Listener {message}"] space:2
+        SL["Fenster-Listener {message}<br/>bei createBridgeContext() eingerichtet"] space:2
         space:3
         space ST["Bridge-Eintrag {MFEConnectionState}<br/>Eintrag in der Map {mfeConnectionState}"] space
         space:3
-        SB["{PortBuffer}<br/>{state.portBuffer}"]:3
+        SB["{PortBuffer} · {state.portBuffer}<br/>setPort(event.ports[0])"]:3
         space:3
         SP["Empfangener channelPort {MessagePort}<br/>A.port2 oder B.port2"]:3
         space:3
@@ -156,12 +156,11 @@ block-beta
     CB --> SW
 
     SH --> SS
-    SH -- "bei createBridgeContext erstellt" --> SL
+    SH --> SL
     SH -- "registerChildMFE(mfeId)" --> CO
     CO -- "nutzt" --> ST
     SW -- "Browser: message" --> SL
-    SL -- "findet state über Bridge-ID {mfeId}" --> ST
-    SL -- "state.portBuffer.setPort(event.ports[0])" --> ST
+    SL -- "Bridge-ID {mfeId} nachschlagen" --> ST
     ST -- "portBuffer" --> SB
     SB -- "port2 zugeordnet" --> SP
 
