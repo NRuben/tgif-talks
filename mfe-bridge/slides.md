@@ -24,13 +24,14 @@ theme:
 
 <!-- list_item_newlines: 1 -->
 
-1. **Anbinden:** Was tun Shell und MFE?
-2. **Verstehen:** Wie fließen Nachrichten über die Ports?
-3. **Anschauen:** Wie läuft es in der Referenzimplementierung?
+1. **Überblick:** Was tun Shell und MFE?
+2. **Referenzprodukt-Demo:** Wie fordert ein Tarifrechner die Rücknavigation an?
+3. **Deep Dive:** Wie baut die Bridge die Verbindung auf und wie fließen Events?
 
 <!--
 speaker_note: |
-  Rund 30 Minuten Inhalt: 7 Min. Theorie, 15 Min. Browser-Demos, 8 Min. Referenzimplementierung.
+  Rund 30 Minuten Inhalt: 2 Min. Überblick, 8 Min. Referenzprodukt-Demo,
+  20 Min. Deep Dive (5 Min. Folien, 15 Min. Browser-Demos). Insgesamt 7 Min. Folien.
   Bis zu 15 Minuten für Fragen und optional Salesforce. Die technische Doku ist die Nachlese.
 -->
 
@@ -47,6 +48,77 @@ speaker_note: |
 - **Shell:** bettet das MFE ein (`Host` in der Bridge-API).
 - **MFE:** etwa ein Tarifrechner im iFrame.
 - Die Rollen gelten **pro Einbettung**.
+
+<!-- end_slide -->
+
+<!-- jump_to_middle -->
+<!-- column_layout: [1, 4, 1] -->
+<!-- column: 1 -->
+
+## Referenzprodukt-Demo: Die lokale MFE-Test-Shell
+
+Die Test-Shell verwendet die **Tarifrechner-ID (TRID)** als Bridge-ID.
+
+![Test-Shell übergibt die TRID an den Tarifrechner image:width:100%](graphics/diagramme-5.png)
+
+Im Ergebnis auf **Weiter zur Vermögensplanung** klicken.
+
+<!--
+speaker_note: |
+  Lokaler Tilt-Stack aus einem Checkout mit der gemergten Test-Shell aus PR #5486.
+  URL: http://localhost:36200/mfe-test/editieren/<trid>
+  Eine TRID mit fertig tarifiertem Vorgang bereitlegen.
+  Vor dem Klick sagen: Im Shell-Log sehen wir gleich die Anfrage zur Rücknavigation.
+  Danach im Shell-Log zeigen:
+  portalNavigationAngefordert.v4 mit ziel: 'zurueck-navigieren', art: 'vorherige-anwendung'.
+  Der Adapter fordert ohne Kundennummern die Rücknavigation zur vorherigen Anwendung an.
+  Einstiegspunkte zum Nachschlagen: frontend/mfe-test/shell.js, provide-portal-integration.ts,
+  mfe-bridge.adapter.ts. Bei Bedarf im Frontend-README unter Lokale MFE-Test-Shell nachsehen.
+  Falls der Stack nicht bereit ist: zeigen, wie die Shell die ID setzt und das Event protokolliert,
+  und wo der Adapter im MFE sendet.
+-->
+
+<!-- end_slide -->
+
+<!-- jump_to_middle -->
+<!-- column_layout: [1, 4, 1] -->
+<!-- column: 1 -->
+
+## Wer macht was bei einer Navigationsanfrage?
+
+- **PIA v4** definiert Eventname und Payload.
+- **MFE Bridge** transportiert Eventname und Payload.
+- **Shell** empfängt die Anfrage und entscheidet, wohin.
+
+Die lokale Test-Shell zeigt die Anfrage im Log an.
+
+<!--
+speaker_note: |
+  Überleitung: Wie kommt ein solches Event vom iFrame bei genau der Shell an, die ihn eingebettet hat?
+  Falls Zeit bleibt und ein Salesforce-Beispiel bereitsteht: dieselbe Rollenverteilung dort zeigen.
+  Zweites lokales Beispiel bei Fragen: /mfe-test/vorlagen. Die Vorlagen-Webkomponente verwendet
+  die weitergereichte ID und meldet sich direkt bei der Test-Shell an. Das ist eine Bridge.
+-->
+
+<!-- end_slide -->
+
+<!-- jump_to_middle -->
+<!-- column_layout: [1, 4, 1] -->
+<!-- column: 1 -->
+
+## Deep Dive: Eine Nachricht verfolgen
+
+**Select product** in A → Event im Log der Shell → Antwort im Log von A.
+
+Welche Verbindung nutzt A? Über welches Handle antwortet die Shell?
+
+<!--
+speaker_note: |
+  Vor dem Talk gemäß demo/README.md in mfe-bridge/demo mit bun run start starten.
+  Öffnen: http://127.0.0.1:4747/shell-siblings.html
+  Auf Connected warten. Den Rückweg mit demo.receipt zeigen. B ist hier ein zweites, unabhängiges Kind.
+  Fallback: im Code A und die Empfangsfunktion der Shell nebeneinander zeigen.
+-->
 
 <!-- end_slide -->
 
@@ -73,7 +145,8 @@ Die Shell gibt die **Bridge-ID** in der iFrame-URL mit.
 
 <!--
 speaker_note: |
-  Das Bridge-Handle child gehört genau zu diesem Kind. Der iFrame hat im HTML noch kein src.
+  Das Bridge-Handle child gehört genau zu diesem Kind. In der Demo antwortet die Shell darüber
+  mit child.sendToMFE('demo.receipt', receipt). Der iFrame hat im Beispiel noch kein src.
   Beim Registrieren gibt es noch keinen Port. Pro Kind-Instanz eine eindeutige ID verwenden.
   mfe-bridge-identifier ist die Konvention der lokalen Test-Shell, kein Pflichtparameter der Bridge.
 -->
@@ -107,31 +180,11 @@ Nach oben sendet das MFE direkt über seinen **Bridge-Kontext**.
 
 <!--
 speaker_note: |
-  Die Browser-Demo zeigt zusätzlich den Rückweg: Dort antwortet die Shell mit demo.receipt.
+  Im Browser hat die Shell mit demo.receipt geantwortet.
   Die Demo nutzt feste IDs und zählt die Sequenznummer bei jedem Klick hoch.
-  Die lokale Test-Shell zeigt später die ID-Übergabe per URL aus dem Beispiel.
+  Die Referenzprodukt-Demo hat die TRID per URL übergeben, genauso wie hier die Bridge-ID A.
   Ein Bridge-Kontext hat höchstens eine Bridge nach oben. Beim Senden braucht das MFE daher weder
   die ID noch ein separates Handle. Der Versand bestätigt keine fachliche Verarbeitung durch die Shell.
--->
-
-<!-- end_slide -->
-
-<!-- jump_to_middle -->
-<!-- column_layout: [1, 4, 1] -->
-<!-- column: 1 -->
-
-## Browser-Demo: Eine Nachricht verfolgen
-
-**Select product** in A → Event im Log der Shell → Antwort im Log von A.
-
-Welche Verbindung nutzt A? Über welches Handle antwortet die Shell?
-
-<!--
-speaker_note: |
-  Vor dem Talk gemäß demo/README.md in mfe-bridge/demo mit bun run start starten.
-  Öffnen: http://127.0.0.1:4747/shell-siblings.html
-  Auf Connected warten. Den Rückweg mit demo.receipt zeigen. B ist hier ein zweites, unabhängiges Kind.
-  Fallback: im Code A und die Empfangsfunktion der Shell nebeneinander zeigen.
 -->
 
 <!-- end_slide -->
@@ -231,56 +284,6 @@ speaker_note: |
   Öffnen: http://127.0.0.1:4747/shell-nested.html
   In B auf Add item klicken. Erst das Log von A zeigen, dann das Log der äußeren Shell (B via A).
   Fallback: im Code von A die Empfangsfunktion für B und den Sendeaufruf nach oben nebeneinander zeigen.
--->
-
-<!-- end_slide -->
-
-<!-- jump_to_middle -->
-<!-- column_layout: [1, 4, 1] -->
-<!-- column: 1 -->
-
-## Praxis: Die lokale MFE-Test-Shell
-
-Die Test-Shell verwendet die **Tarifrechner-ID (TRID)** als Bridge-ID.
-
-![Test-Shell übergibt die TRID an den Tarifrechner image:width:100%](graphics/diagramme-5.png)
-
-Im Ergebnis auf **Weiter zur Vermögensplanung** klicken.
-
-<!--
-speaker_note: |
-  Lokaler Tilt-Stack aus einem Checkout mit der gemergten Test-Shell aus PR #5486.
-  URL: http://localhost:36200/mfe-test/editieren/<trid>
-  Eine TRID mit fertig tarifiertem Vorgang bereitlegen.
-  Vor dem Klick sagen: Im Shell-Log sehen wir gleich die Anfrage zur Rücknavigation.
-  Danach im Shell-Log zeigen:
-  portalNavigationAngefordert.v4 mit ziel: 'zurueck-navigieren', art: 'vorherige-anwendung'.
-  Der Adapter fordert ohne Kundennummern die Rücknavigation zur vorherigen Anwendung an.
-  Einstiegspunkte zum Nachschlagen: frontend/mfe-test/shell.js, provide-portal-integration.ts,
-  mfe-bridge.adapter.ts. Bei Bedarf im Frontend-README unter Lokale MFE-Test-Shell nachsehen.
-  Falls der Stack nicht bereit ist: zeigen, wie die Shell die ID setzt und das Event protokolliert,
-  und wo der Adapter im MFE sendet.
--->
-
-<!-- end_slide -->
-
-<!-- jump_to_middle -->
-<!-- column_layout: [1, 4, 1] -->
-<!-- column: 1 -->
-
-## Wer macht was bei einer Navigationsanfrage?
-
-- **PIA v4** definiert Eventname und Payload.
-- **MFE Bridge** transportiert Eventname und Payload.
-- **Shell** empfängt die Anfrage und entscheidet, wohin.
-
-Die lokale Test-Shell zeigt die Anfrage im Log an.
-
-<!--
-speaker_note: |
-  Falls Zeit bleibt und ein Salesforce-Beispiel bereitsteht: dieselbe Rollenverteilung dort zeigen.
-  Zweites lokales Beispiel bei Fragen: /mfe-test/vorlagen. Die Vorlagen-Webkomponente verwendet
-  die weitergereichte ID und meldet sich direkt bei der Test-Shell an. Das ist eine Bridge.
 -->
 
 <!-- end_slide -->
